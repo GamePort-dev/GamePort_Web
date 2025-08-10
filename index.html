@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO and Social Media Meta Tags -->
+    <title>GamePort - デジタルコンテンツ制作チーム</title>
+    <meta name="description" content="GamePortは、明治大学の理系学生によるデジタルコンテンツ制作チームです。AI技術を駆使し、ゲーム、Webサイト、その他デジタルコンテンツを高速かつ高品質に開発します。">
+    <meta name="keywords" content="GamePort, ゲーム制作, Web制作, AI, 明治大学, 学生団体, ポートフォリオ, Trirectix, ステーキマックス, 彩塾">
+    <meta property="og:title" content="GamePort - AIで開発を加速する次世代クリエイター集団">
+    <meta property="og:description" content="AI技術を駆使し、ゲーム、Webサイト、その他デジタルコンテンツを高速かつ高品質に開発します。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://example.com"> <!-- TODO: 公開後に実際のURLに変更 -->
+    <meta property="og:image" content="https://placehold.co/1200x630/0F2D52/FFFFFF?text=GamePort"> <!-- TODO: OGP用の画像URLに変更 -->
+    <meta name="twitter:card" content="summary_large_image">
+    <!-- Favicon updated to use the new SVG logo -->
+    <link rel="icon" href="GamePort.svg" type="image/svg+xml">
+
+
+    <!-- Tailwind CSS and Google Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+
+            /* Background Image Settings */
+            background-image: url('background.jpg'); /* 画像ファイルを指定 */
+            background-size: cover;
+            background-position: center center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+        }
+
+        .bg-primary { background-color: #0F2D52; }
+        .text-primary { color: #FFFFFF; } /* Changed for dark bg */
+        .border-primary { border-color: #3b82f6; }
+        .accent-color { color: #60a5fa; } /* Adjusted for dark bg */
+
+        header {
+            background-color: rgba(15, 45, 82, 0.5); /* bg-primary/50 */
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .page-section {
+            display: none;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+        .page-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #background-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0; /* Disabled to show background image */
+        }
+
+        .hover-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .hover-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.25);
+        }
+
+        /* --- Improvement Styles --- */
+        .nav-link.active-nav { color: #ffffff; font-weight: 700; }
+
+        .scroll-reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease-out, transform 0.6s ease-out; }
+        .scroll-reveal.visible { opacity: 1; transform: translateY(0); }
+
+        #back-to-top { position: fixed; bottom: 20px; right: 20px; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s, transform 0.3s; transform: translateY(20px); }
+        #back-to-top.visible { opacity: 1; visibility: visible; transform: translateY(0); }
+
+        /* Modal Styles */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.7); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
+        .modal-overlay.visible { opacity: 1; visibility: visible; }
+        .modal-container { background: #1f2937; color: #e5e7eb; padding: 2rem; border-radius: 0.5rem; max-width: 90%; width: 600px; max-height: 90vh; overflow-y: auto; transform: scale(0.95); transition: transform 0.3s; position: relative; }
+        .modal-overlay.visible .modal-container { transform: scale(1); }
+        .modal-close { position: absolute; top: 1rem; right: 1rem; cursor: pointer; color: #9ca3af; font-size: 1.5rem; line-height: 1; }
+        
+        /* Form Validation Styles */
+        .form-input-error { border-color: #ef4444; }
+
+        /* Works Filter Animation */
+        .work-item { transition: opacity 0.3s, transform 0.3s; }
+        .work-item.hidden { opacity: 0; transform: scale(0.95); pointer-events: none; }
+
+        /* Team Slider Styles */
+        #team-slider-container {
+            perspective: 1000px;
+        }
+        .team-member-card {
+            transition: transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.5s ease-in-out, filter 0.5s ease-in-out;
+            backface-visibility: hidden; /* Prevents flickering during transition */
+        }
+        
+        /* Preloader Styles */
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #0F2D52; /* bg-primary */
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.75s ease-in-out;
+        }
+        #preloader img {
+            width: 100px;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+        #preloader.hidden {
+            opacity: 0;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Typing Animation Styles */
+        #hero-headline .typing-cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1em;
+            background-color: #FFFFFF; /* White cursor */
+            animation: blink 0.7s infinite;
+            margin-left: 4px;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200">
+
+    <!-- Preloader -->
+    <div id="preloader">
+        <img src="GamePort.svg" alt="GamePort Logo Loading">
+    </div>
+
+    <canvas id="background-canvas"></canvas>
+
+    <header class="sticky top-0 z-50 shadow-md">
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <a href="#home" class="flex items-center space-x-2 nav-link">
+                <img src="GamePort.svg" alt="GamePort ロゴ" class="h-10 w-auto">
+                <span class="text-2xl font-bold text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">GamePort</span>
+            </a>
+            <div id="main-nav" class="hidden md:flex items-center space-x-8 [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">
+                <a href="#home" class="nav-link text-gray-300 hover:text-white transition-colors duration-300">ホーム</a>
+                <a href="#works" class="nav-link text-gray-300 hover:text-white transition-colors duration-300">実績紹介</a>
+                <a href="#about" class="nav-link text-gray-300 hover:text-white transition-colors duration-300">チーム紹介</a>
+                <a href="#news" class="nav-link text-gray-300 hover:text-white transition-colors duration-300">お知らせ</a>
+                <a href="#recruit" class="nav-link text-gray-300 hover:text-white transition-colors duration-300">仲間募集</a>
+                <a href="#contact" class="nav-link bg-blue-500 text-white px-4 py-2 rounded-full hover:bg-blue-600 transition-colors duration-300">お問い合わせ</a>
+            </div>
+            <div class="md:hidden">
+                <button id="mobile-menu-button" class="text-white focus:outline-none">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" /></svg>
+                </button>
+            </div>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden bg-primary/80">
+            <a href="#home" class="nav-link block py-2 px-4 text-sm text-gray-200 hover:bg-white/10">ホーム</a>
+            <a href="#works" class="nav-link block py-2 px-4 text-sm text-gray-200 hover:bg-white/10">実績紹介</a>
+            <a href="#about" class="nav-link block py-2 px-4 text-sm text-gray-200 hover:bg-white/10">チーム紹介</a>
+            <a href="#news" class="nav-link block py-2 px-4 text-sm text-gray-200 hover:bg-white/10">お知らせ</a>
+            <a href="#recruit" class="nav-link block py-2 px-4 text-sm text-gray-200 hover:bg-white/10">仲間募集</a>
+            <a href="#contact" class="nav-link block py-2 px-4 text-sm text-gray-200 hover:bg-white/10">お問い合わせ</a>
+        </div>
+    </header>
+
+    <main>
+        <section id="home" class="page-section active">
+            <div class="container mx-auto px-6 py-24 text-center min-h-screen flex flex-col justify-center items-center">
+                <div class="bg-black/20 p-8 rounded-2xl backdrop-blur-sm max-w-4xl">
+                    <h1 id="hero-headline" class="text-4xl md:text-6xl font-bold text-white leading-tight scroll-reveal min-h-[80px] md:min-h-[144px] [text-shadow:0_2px_6px_rgba(0,0,0,0.5)]"></h1>
+                    <p class="mt-6 text-lg text-gray-200 font-medium max-w-3xl mx-auto scroll-reveal [text-shadow:0_1px_4px_rgba(0,0,0,0.5)]" style="transition-delay: 100ms;">私たちは、AIという羅針盤を手に、データとアイデアの海を航海します。論理とひらめきで、まだ見ぬコンテンツの扉を開き、新しい楽しさを世界中にお届けする、次世代のクリエイター集団です。</p>
+                </div>
+                <div class="mt-10 flex justify-center space-x-4 scroll-reveal" style="transition-delay: 200ms;">
+                    <a href="#works" class="nav-link bg-blue-500 text-white px-8 py-3 rounded-full text-lg font-bold hover:bg-blue-600 transition-transform duration-300 transform hover:scale-105">実績を見る</a>
+                    <a href="#contact" class="nav-link bg-white/20 backdrop-blur-sm text-white px-8 py-3 rounded-full text-lg font-bold hover:bg-white/30 transition-transform duration-300 transform hover:scale-105">相談する</a>
+                </div>
+            </div>
+            <div class="bg-primary/70 backdrop-blur-md py-20">
+                <div class="container mx-auto px-6">
+                    <h2 class="text-3xl font-bold text-center text-white mb-12 scroll-reveal">What We Do</h2>
+                    <div class="grid md:grid-cols-3 gap-10 text-center">
+                        <div class="p-6 scroll-reveal transition-transform duration-300 hover:-translate-y-2 hover:shadow-xl">
+                            <img src="a.png" alt="ゲーム開発のイメージ画像" class="w-full h-60 mb-6 rounded-lg object-cover shadow-lg">
+                            <h3 class="text-xl font-bold mb-2 text-white">Game Development</h3>
+                            <p class="text-gray-300">スマートフォンからPCまで、多様なプラットフォーム向けのゲームを企画・開発します。</p>
+                        </div>
+                        <div class="p-6 scroll-reveal transition-transform duration-300 hover:-translate-y-2 hover:shadow-xl" style="transition-delay: 100ms;">
+                            <img src="b.png" alt="Web制作のイメージ画像" class="w-full h-60 mb-6 rounded-lg object-cover shadow-lg">
+                            <h3 class="text-xl font-bold mb-2 text-white">Web Production</h3>
+                            <p class="text-gray-300">企業の顔となる公式サイトから、サービスサイトまで、最適なWebソリューションを提供します。</p>
+                        </div>
+                        <div class="p-6 scroll-reveal transition-transform duration-300 hover:-translate-y-2 hover:shadow-xl" style="transition-delay: 200ms;">
+                            <img src="c.png" alt="AIソリューションのイメージ画像" class="w-full h-60 mb-6 rounded-lg object-cover shadow-lg">
+                            <h3 class="text-xl font-bold mb-2 text-white">AI Solution</h3>
+                            <p class="text-gray-300">AIを用いた開発の高速化、データ分析、業務効率化など、技術的な課題を解決します。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="py-20 bg-black/20">
+                <div class="container mx-auto px-6 text-center">
+                    <h2 class="text-3xl font-bold text-white mb-12 scroll-reveal">Explore Our World</h2>
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <!-- Explore Works -->
+                        <a href="#works" class="nav-link block p-8 bg-white/5 rounded-lg hover:bg-white/10 transition-all duration-300 transform hover:-translate-y-2 scroll-reveal">
+                            <div class="text-blue-400 mb-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-2">Our Works</h3>
+                            <p class="text-gray-200">AI駆動のゲームから洗練されたWebサイトまで、私たちの創造をご覧ください。</p>
+                        </a>
+                        <!-- Explore About -->
+                        <a href="#about" class="nav-link block p-8 bg-white/5 rounded-lg hover:bg-white/10 transition-all duration-300 transform hover:-translate-y-2 scroll-reveal" style="transition-delay: 100ms;">
+                            <div class="text-blue-400 mb-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-2">Our Team</h3>
+                            <p class="text-gray-200">GamePortを動かす、情熱あふれるメンバーを紹介します。</p>
+                        </a>
+                        <!-- Explore Recruit -->
+                        <a href="#recruit" class="nav-link block p-8 bg-white/5 rounded-lg hover:bg-white/10 transition-all duration-300 transform hover:-translate-y-2 scroll-reveal" style="transition-delay: 200ms;">
+                            <div class="text-blue-400 mb-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-white mb-2">Join Us</h3>
+                            <p class="text-gray-200">新しい「面白い」を一緒に創り出す仲間を探しています。</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="works" class="page-section py-20 bg-primary/70 backdrop-blur-md">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl font-bold text-center text-white mb-4 scroll-reveal">Works</h2>
+                <div id="filters" class="flex justify-center space-x-2 md:space-x-4 mb-12 scroll-reveal">
+                    <button class="filter-btn bg-blue-500 text-white px-4 py-2 rounded-full text-sm font-semibold" data-filter="all">すべて</button>
+                    <button class="filter-btn bg-white/20 text-gray-200 px-4 py-2 rounded-full text-sm font-semibold" data-filter="game">ゲーム</button>
+                    <button class="filter-btn bg-white/20 text-gray-200 px-4 py-2 rounded-full text-sm font-semibold" data-filter="web">Web</button>
+                    <button class="filter-btn bg-white/20 text-gray-200 px-4 py-2 rounded-full text-sm font-semibold" data-filter="ai">AI</button>
+                </div>
+                <div id="works-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="work-item bg-white/10 rounded-lg shadow-lg overflow-hidden hover-card scroll-reveal cursor-pointer" data-category="game puzzle" data-title="Trirectix" data-img="https://placehold.co/800x600/4f46e5/FFFFFF?text=Trirectix" data-desc="回転する三角形を組み合わせ、指定された形を完成させる新感覚パズルゲーム。シンプルながら奥深いゲーム性で、あなたの論理的思考力を試します。itch.ioにて好評配信中。" data-tags="Game,Puzzle,Unity,itch.io">
+                        <img src="Trirectix.jpg" alt="パズルゲーム「Trirectix」の画像" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold text-white mb-2">Trirectix</h3>
+                            <p class="text-gray-300 mb-4">回転する三角形を組み合わせる新感覚パズルゲーム。</p>
+                            <span class="bg-blue-200/20 text-blue-300 text-xs font-semibold mr-2 px-2.5 py-0.5 rounded-full">Game</span>
+                            <span class="bg-indigo-200/20 text-indigo-300 text-xs font-semibold mr-2 px-2.5 py-0.5 rounded-full">Puzzle</span>
+                        </div>
+                    </div>
+                    <div class="work-item bg-white/10 rounded-lg shadow-lg overflow-hidden hover-card scroll-reveal cursor-pointer" data-category="web" data-title="ステーキマックス様 公式サイト" data-img="https://placehold.co/800x600/78350f/FFFFFF?text=Steak+Max" data-desc="本格ステーキ専門店「ステーキマックス」様の公式サイトを制作。食欲をそそるシズル感あふれるデザインで、お店のこだわりとメニューの魅力を最大限に伝え、ブランディングと集客に貢献しました。" data-tags="Web,Branding,CMS,Figma">
+                        <img src="stakemax.png" alt="ステーキマックス様のウェブサイト画像" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold text-white mb-2">ステーキマックス様 公式サイト</h3>
+                            <p class="text-gray-300 mb-4">本格ステーキ専門店の公式サイト。食欲をそそるデザインとブランディング。</p>
+                            <span class="bg-purple-200/20 text-purple-300 text-xs font-semibold mr-2 px-2.5 py-0.5 rounded-full">Web</span>
+                        </div>
+                    </div>
+                    <div class="work-item bg-white/10 rounded-lg shadow-lg overflow-hidden hover-card scroll-reveal cursor-pointer" data-category="web" data-title="彩塾様 公式サイト" data-img="https://placehold.co/800x600/10b981/FFFFFF?text=Saijuku" data-desc="地域密着型の学習指導塾「彩塾」様の公式サイトをリニューアル。生徒と保護者に安心感を与える、清潔感のあるデザインと分かりやすい情報設計を心がけました。お知らせや実績を簡単に更新できるシステムも導入しています。" data-tags="Web,Branding,CMS,Figma">
+                        <img src="https://placehold.co/600x400/10b981/FFFFFF?text=Saijuku+Site" alt="彩塾様のウェブサイト画像" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold text-white mb-2">彩塾様 公式サイト</h3>
+                            <p class="text-gray-300 mb-4">学習指導塾の公式サイト。清潔感と分かりやすさを重視。</p>
+                            <span class="bg-purple-200/20 text-purple-300 text-xs font-semibold mr-2 px-2.5 py-0.5 rounded-full">Web</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="page-section py-20 bg-primary/70 backdrop-blur-md">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl font-bold text-center text-white mb-12 scroll-reveal">About Us</h2>
+                <div class="max-w-4xl mx-auto text-center mb-16 scroll-reveal"><p class="text-lg text-gray-300">GamePortは、明治大学総合数理学部の学生を中心に構成されたデジタルコンテンツ制作チームです。数理的思考とクリエイティブな感性を掛け合わせ、AI技術で開発を加速させることを強みとしています。私たちは、誰もが心躍るデジタル体験への最短航路を切り拓きます。</p></div>
+                <h3 class="text-2xl font-bold text-center text-white mb-10 scroll-reveal">Team Member</h3>
+                
+                <div class="relative w-full max-w-lg mx-auto scroll-reveal">
+                    <div id="team-slider-container" class="relative h-[550px]">
+                        
+                        <!-- Member Card 1: 杵島 永侍 -->
+                        <div class="team-member-card absolute w-full top-0">
+                            <div class="bg-gray-900/50 backdrop-blur-sm rounded-lg shadow-lg p-8 h-full text-center">
+                                <img src="https://placehold.co/150x150/0F2D52/FFFFFF?text=E.K" alt="杵島永侍のプロフィール写真" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-blue-400">
+                                <h4 class="text-xl font-bold text-white">杵島 永侍 (Eiji Kishima)</h4>
+                                <p class="text-accent-color font-semibold mb-1">代表</p>
+                                <p class="text-gray-400 mb-4">明治大学 総合数理学部 先端メディアサイエンス学科 2年</p>
+                                <p class="text-gray-300 mb-4 italic">「幼い頃から夢中になったゲームの世界。その『面白い』が生まれる瞬間を、今度は自分の手で、もっと速く、もっと多くの人に届けたい。その想いからGamePortを立ち上げました。アイデアの港から、最高のコンテンツを共に出航させましょう。」</p>
+                                <a href="#" class="text-blue-400 hover:underline">過去の作品 →</a>
+                            </div>
+                        </div>
+
+                        <!-- Member Card 2: 大和 立 -->
+                        <div class="team-member-card absolute w-full top-0">
+                            <div class="bg-gray-900/50 backdrop-blur-sm rounded-lg shadow-lg p-8 h-full text-center">
+                                <img src="https://placehold.co/150x150/3b82f6/FFFFFF?text=R.Y" alt="大和立のプロフィール写真" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-blue-400">
+                                <h4 class="text-xl font-bold text-white">大和 立 (Ritsu Yamato)</h4>
+                                <p class="text-accent-color font-semibold mb-1">UI/UXデザイナー</p>
+                                <p class="text-gray-400 mb-4">明治大学 総合数理学部 先端メディアサイエンス学科 2年</p>
+                                <p class="text-gray-300 mb-4 italic">「ユーザーが直感的に『楽しい』と感じる体験をデザインで作りたいです。見た目の美しさと使いやすさを両立させることに情熱を注いでいます。」</p>
+                            </div>
+                        </div>
+
+                        <!-- Member Card 3: 武田 悠生 -->
+                        <div class="team-member-card absolute w-full top-0">
+                            <div class="bg-gray-900/50 backdrop-blur-sm rounded-lg shadow-lg p-8 h-full text-center">
+                                <img src="https://placehold.co/150x150/10b981/FFFFFF?text=Y.T" alt="武田悠生のプロフィール写真" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-emerald-400">
+                                <h4 class="text-xl font-bold text-white">武田 悠生 (Yusei Takeda)</h4>
+                                <p class="text-accent-color font-semibold mb-1">AIエンジニア</p>
+                                <p class="text-gray-400 mb-4">明治大学 総合数理学部 先端メディアサイエンス学科 2年</p>
+                                <p class="text-gray-300 mb-4 italic">「ゲームの面白さをAIで何倍にもできると信じています。プレイヤーを驚かせるような、新しいゲームメカニクスを数理モデルから生み出すのが目標です。」</p>
+                            </div>
+                        </div>
+
+                        <!-- Member Card 4: 中満 恵 -->
+                        <div class="team-member-card absolute w-full top-0">
+                            <div class="bg-gray-900/50 backdrop-blur-sm rounded-lg shadow-lg p-8 h-full text-center">
+                                <img src="https://placehold.co/150x150/ec4899/FFFFFF?text=K.N" alt="中満恵のプロフィール写真" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-pink-400">
+                                <h4 class="text-xl font-bold text-white">中満 恵 (Kei Nakamitsu)</h4>
+                                <p class="text-accent-color font-semibold mb-1">エンジニア</p>
+                                <p class="text-gray-400 mb-4">明治大学 総合数理学部 先端メディアサイエンス学科 2年</p>
+                                <p class="text-gray-300 mb-4 italic">「技術でアイデアを形にするプロセスが好きです。ユーザーに新しい発見と楽しさを届けられるようなコンテンツ制作に貢献したいです。」</p>
+                            </div>
+                        </div>
+                        
+                        <div class="team-member-card absolute w-full top-0">
+                            <div class="bg-gray-900/50 backdrop-blur-sm rounded-lg shadow-lg p-8 h-full text-center">
+                                <img src="https://placehold.co/150x150/f97316/FFFFFF?text=K.M" alt="桝谷海斗のプロフィール写真" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-orange-500">
+                                <h4 class="text-xl font-bold text-white">桝谷 海斗 (Kaito Masutani)</h4>
+                                <p class="text-accent-color font-semibold mb-1">エンジニア</p>
+                                <p class="text-gray-400 mb-4">明治大学 総合数理学部 先端メディアサイエンス学科 2年</p>
+                                <p class="text-gray-300 mb-4 italic">「面白いものを生み出す過程そのものが面白い。最高のチームで、最高の創作に挑戦したいです。」</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Slider Arrows -->
+                    <button id="slide-left" class="absolute top-1/2 -left-4 md:-left-12 transform -translate-y-1/2 bg-white/80 hover:bg-white rounded-full p-2 shadow-md z-20 transition-opacity">
+                        <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+                    <button id="slide-right" class="absolute top-1/2 -right-4 md:-right-12 transform -translate-y-1/2 bg-white/80 hover:bg-white rounded-full p-2 shadow-md z-20 transition-opacity">
+                        <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="news" class="page-section py-20 bg-primary/70 backdrop-blur-md">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl font-bold text-center text-white mb-12 scroll-reveal">News</h2>
+                <div class="max-w-3xl mx-auto">
+                    <div class="news-item bg-white/10 rounded-lg shadow p-4 mb-4 hover-card scroll-reveal cursor-pointer" data-title="公式サイトを公開しました。" data-date="2025.08.10" data-content="この度、私たちGamePortの公式ウェブサイトを公開いたしました。私たちの活動や制作実績などを発信していきますので、ぜひご覧ください。"><p class="text-sm text-gray-400">2025.08.10</p><h3 class="font-bold text-lg text-white hover:text-blue-300 cursor-pointer">公式サイトを公開しました。</h3></div>
+                    <div class="news-item bg-white/10 rounded-lg shadow p-4 mb-4 hover-card scroll-reveal cursor-pointer" data-title="新作パズルゲーム「Trirectix」をitch.ioで公開しました。" data-date="2025.07.18" data-content="私たちのチームが開発した新作パズルゲーム「Trirectix」を、インディーゲームプラットフォームitch.ioにて公開しました。ぜひプレイしてみてください！"><p class="text-sm text-gray-400">2025.07.18</p><h3 class="font-bold text-lg text-white hover:text-blue-300 cursor-pointer">新作パズルゲーム「Trirectix」をitch.ioで公開しました。</h3></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="recruit" class="page-section py-20 bg-primary/70 backdrop-blur-md">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="text-3xl font-bold text-white mb-6 scroll-reveal">仲間を募集！</h2>
+                <p class="text-lg text-gray-300 max-w-2xl mx-auto mb-8 scroll-reveal">
+                    GamePortでは、新しい「面白い」を一緒に創り出す仲間を探しています。
+                    技術への探求心と、ものづくりへの情熱があれば、学年やスキルは問いません。
+                    まずは気軽にお話ししませんか？
+                </p>
+                <div class="max-w-lg mx-auto text-left bg-white/10 p-8 rounded-lg shadow-inner scroll-reveal">
+                    <h3 class="text-xl font-bold text-white mb-4">こんな人を待っています！</h3>
+                    <ul class="list-disc list-inside text-gray-200 space-y-2">
+                        <li>ゲーム開発に挑戦したいエンジニア</li>
+                        <li>UI/UXデザインでユーザーを魅了したいデザイナー</li>
+                        <li>AIや新しい技術で何か作りたい人</li>
+                        <li>とにかく「面白いこと」がしたい人！</li>
+                    </ul>
+                    <p class="mt-6 text-gray-300">
+                        少しでも興味が湧いたら、ぜひ下のボタンからご連絡ください！
+                    </p>
+                </div>
+                <a href="#contact" class="nav-link mt-10 inline-block bg-blue-500 text-white px-8 py-3 rounded-full text-lg font-bold hover:bg-blue-600 transition-transform duration-300 transform hover:scale-105 scroll-reveal">話を聞いてみる</a>
+            </div>
+        </section>
+
+        <section id="contact" class="page-section py-20 bg-primary/70 backdrop-blur-md">
+            <div class="container mx-auto px-6">
+                <h2 class="text-3xl font-bold text-center text-white mb-12 scroll-reveal">Contact</h2>
+                <div class="max-w-2xl mx-auto bg-white/10 p-8 rounded-lg shadow-lg scroll-reveal">
+                    <form id="contact-form" action="https://formsubmit.co/gameport.dev@gmail.com" method="POST">
+                        <!-- Formsubmit.co settings -->
+                        <input type="hidden" name="_subject" value="【GamePortサイトより】お問い合わせ">
+                        <input type="hidden" name="_captcha" value="false">
+                        
+                        <div class="mb-4"><label for="name" class="block text-gray-200 font-bold mb-2">お名前</label><input type="text" id="name" name="name" class="w-full px-3 py-2 border border-gray-500 rounded-lg focus:outline-none focus:border-blue-400 bg-white/10 text-white" required></div>
+                        <div class="mb-4"><label for="email" class="block text-gray-200 font-bold mb-2">メールアドレス</label><input type="email" id="email" name="email" class="w-full px-3 py-2 border border-gray-500 rounded-lg focus:outline-none focus:border-blue-400 bg-white/10 text-white" required></div>
+                        <div class="mb-4"><label for="subject" class="block text-gray-200 font-bold mb-2">件名</label><select id="subject" name="subject" class="w-full px-3 py-2 border border-gray-500 rounded-lg focus:outline-none focus:border-blue-400 bg-gray-800 text-white"><option>Webサイト制作のご依頼</option><option>ゲーム開発のご相談</option><option>仲間募集について</option><option>協業・取材について</option><option>その他</option></select></div>
+                        <div class="mb-6"><label for="message" class="block text-gray-200 font-bold mb-2">お問い合わせ内容</label><textarea id="message" name="message" rows="5" class="w-full px-3 py-2 border border-gray-500 rounded-lg focus:outline-none focus:border-blue-400 bg-white/10 text-white" required></textarea></div>
+                        <div class="text-center"><button type="submit" class="bg-blue-500 text-white px-8 py-3 rounded-full font-bold hover:bg-blue-600 transition-colors duration-300 w-full">送信</button></div>
+                    </form>
+                </div>
+            </div>
+        </section>
+        
+        <section id="privacy" class="page-section py-20 bg-primary/70 backdrop-blur-md">
+            <div class="container mx-auto px-6 max-w-4xl">
+                <h2 class="text-3xl font-bold text-center text-white mb-12 scroll-reveal">Privacy Policy</h2>
+                <div class="bg-white/10 p-8 rounded-lg shadow-lg prose prose-invert lg:prose-xl scroll-reveal">
+                    <p>制定日: 2025年8月4日</p>
+                    <p>GamePort（以下「当チーム」といいます。）は、当チームが運営するウェブサイト（以下「当サイト」といいます。）における、ユーザーの個人情報の取扱いについて、以下のとおりプライバシーポリシー（以下「本ポリシー」といいます。）を定めます。</p>
+                    
+                    <h3>第1条（個人情報）</h3>
+                    <p>「個人情報」とは、個人情報保護法にいう「個人情報」を指すものとし、生存する個人に関する情報であって、当該情報に含まれる氏名、生年月日、住所、電話番号、連絡先その他の記述等により特定の個人を識別できる情報及び容貌、指紋、声紋にかかるデータ、及び健康保険証の保険者番号などの当該情報単体から特定の個人を識別できる情報（個人識別情報）を指します。</p>
+                    
+                    <h3>第2条（個人情報の収集方法）</h3>
+                    <p>当チームは、ユーザーがお問い合わせフォームを利用する際に、氏名、メールアドレスなどの個人情報をお尋ねすることがあります。</p>
+                    
+                    <h3>第3条（個人情報を収集・利用する目的）</h3>
+                    <p>当チームが個人情報を収集・利用する目的は、以下のとおりです。</p>
+                    <ol>
+                        <li>当チームのサービス提供・運営のため</li>
+                        <li>ユーザーからのお問い合わせに回答するため（本人確認を行うことを含む）</li>
+                        <li>メンテナンス、重要なお知らせなど必要に応じたご連絡のため</li>
+                        <li>上記の利用目的に付随する目的</li>
+                    </ol>
+                    
+                    <h3>第4条（個人情報の第三者提供）</h3>
+                    <p>当チームは、次に掲げる場合を除いて、あらかじめユーザーの同意を得ることなく、第三者に個人情報を提供することはありません。ただし、個人情報保護法その他の法令で認められる場合を除きます。</p>
+                    <ol>
+                        <li>人の生命、身体または財産の保護のために必要がある場合であって、本人の同意を得ることが困難であるとき</li>
+                        <li>公衆衛生の向上または児童の健全な育成の推進のために特に必要がある場合であって、本人の同意を得ることが困難であるとき</li>
+                        <li>国の機関もしくは地方公共団体またはその委託を受けた者が法令の定める事務を遂行することに対して協力する必要がある場合であって、本人の同意を得ることにより当該事務の遂行に支障を及ぼすおそれがあるとき</li>
+                    </ol>
+                    
+                    <h3>第5条（個人情報の開示、訂正等）</h3>
+                    <p>当チームは、本人から個人情報の開示を求められたときは、本人に対し、遅滞なくこれを開示します。個人情報の内容に誤りがあり、本人から訂正、追加または削除の請求がある場合、調査の上、速やかにこれらの請求に対応します。ご請求の際は、お問い合わせフォームよりご連絡ください。</p>
+                    
+                    <h3>第6条（Cookieの使用について）</h3>
+                    <p>当サイトでは、アクセス解析や利便性の向上のためにCookieを使用することがあります。Cookieはユーザーのブラウザに保存される情報であり、個人を特定するものではありません。ユーザーはブラウザの設定によりCookieの受け入れを拒否することができますが、その場合、当サイトの一部機能が利用できなくなることがあります。</p>
+                    
+                    <h3>第7条（アクセス解析ツールについて）</h3>
+                    <p>当サイトでは、Googleによるアクセス解析ツール「Googleアナリティクス」を利用しています。このGoogleアナリティクスはトラフィックデータの収集のためにCookieを使用しています。このトラフィックデータは匿名で収集されており、個人を特定するものではありません。この機能はCookieを無効にすることで収集を拒否することが出来ますので、お使いのブラウザの設定をご確認ください。この規約に関して、詳しくは<a href="https://marketingplatform.google.com/about/analytics/terms/jp/" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline">Google アナリティクス利用規約</a>をご覧ください。</p>
+                    
+                    <h3>第8条（免責事項）</h3>
+                    <p>当サイトからリンクやバナーなどによって他のサイトに移動された場合、移動先サイトで提供される情報、サービス等について一切の責任を負いません。当サイトのコンテンツ・情報につきまして、可能な限り正確な情報を掲載するよう努めておりますが、誤情報が入り込んだり、情報が古くなっていることもございます。当サイトに掲載された内容によって生じた損害等の一切の責任を負いかねますのでご了承ください。</p>
+                    
+                    <h3>第9条（プライバシーポリシーの変更）</h3>
+                    <p>本ポリシーの内容は、法令その他本ポリシーに別段の定めのある事項を除いて、ユーザーに通知することなく、変更することができるものとします。当チームが別途定める場合を除いて、変更後のプライバシーポリシーは、本ウェブサイトに掲載したときから効力を生じるものとします。</p>
+                    
+                    <h3>第10条（お問い合わせ窓口）</h3>
+                    <p>本ポリシーに関するお問い合わせは、下記の窓口までお願いいたします。</p>
+                    <p>連絡先: <a href="#contact" class="nav-link text-blue-400 hover:underline">お問い合わせフォーム</a></p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-primary/80 backdrop-blur-md">
+        <div class="container mx-auto px-6 py-10">
+            <div class="flex flex-col md:flex-row justify-between items-center text-center md:text-left">
+                <div class="mb-6 md:mb-0">
+                    <a href="#home" class="nav-link text-2xl font-bold text-white">GamePort</a>
+                    <p class="text-gray-400 text-sm mt-2">© 2025 GamePort. All Rights Reserved.</p>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <!-- Footer Navigation -->
+                    <a href="#works" class="nav-link text-sm text-gray-300 hover:text-white">実績紹介</a>
+                    <a href="#about" class="nav-link text-sm text-gray-300 hover:text-white">チーム紹介</a>
+                    <a href="#contact" class="nav-link text-sm text-gray-300 hover:text-white">お問い合わせ</a>
+                    <a href="#privacy" class="nav-link text-sm text-gray-300 hover:text-white">プライバシーポリシー</a>
+                    <!-- Social Media Links -->
+                    <div class="flex space-x-4 ml-4">
+                        <a href="https://x.com/GamePort_dev" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter) account">
+                            <svg class="w-6 h-6 text-gray-300 hover:text-white transition-colors" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+                            </svg>
+                        </a>
+                        <a href="https://github.com/GamePort-dev/GamePort" target="_blank" rel="noopener noreferrer" aria-label="GitHub account">
+                            <svg class="w-6 h-6 text-gray-300 hover:text-white transition-colors" fill="currentColor" viewBox="0 0 24 24">
+                                <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.168 6.839 9.492.5.092.682-.217.682-.482 0-.237-.009-.868-.014-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.031-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.03 1.595 1.03 2.688 0 3.848-2.338 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.001 10.001 0 0022 12c0-5.523-4.477-10-10-10z" clip-rule="evenodd"></path>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals -->
+    <div id="works-modal" class="modal-overlay">
+        <div class="modal-container">
+            <div id="works-modal-close" class="modal-close">&times;</div>
+            <img id="works-modal-img" src="" alt="プロジェクト画像" class="w-full h-64 object-cover rounded-lg mb-4">
+            <h3 id="works-modal-title" class="text-2xl font-bold text-white mb-2"></h3>
+            <div id="works-modal-tags" class="mb-4"></div>
+            <p id="works-modal-desc" class="text-gray-300"></p>
+        </div>
+    </div>
+    <div id="news-modal" class="modal-overlay">
+        <div class="modal-container">
+            <div id="news-modal-close" class="modal-close">&times;</div>
+            <h3 id="news-modal-title" class="text-2xl font-bold text-white mb-2"></h3>
+            <p id="news-modal-date" class="text-sm text-gray-400 mb-4"></p>
+            <p id="news-modal-content" class="text-gray-300"></p>
+        </div>
+    </div>
+    <div id="alert-modal" class="modal-overlay">
+        <div class="modal-container text-center">
+             <div id="alert-modal-close" class="modal-close">&times;</div>
+             <p id="alert-modal-message" class="text-lg"></p>
+        </div>
+    </div>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top" class="bg-blue-500 text-white w-12 h-12 rounded-full shadow-lg flex items-center justify-center hover:bg-blue-600 transition-all">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" /></svg>
+    </button>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- DOM Element Selection ---
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('.page-section');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mainNavLinks = document.querySelectorAll('#main-nav .nav-link[href^="#"]');
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const workItems = document.querySelectorAll('.work-item');
+            const scrollRevealElements = document.querySelectorAll('.scroll-reveal');
+            const backToTopButton = document.getElementById('back-to-top');
+            const newsItems = document.querySelectorAll('.news-item');
+            const contactForm = document.getElementById('contact-form');
+            const heroHeadline = document.getElementById('hero-headline');
+
+            // --- Functions ---
+            function updateActiveNav(activeId) {
+                mainNavLinks.forEach(link => {
+                     link.classList.toggle('active-nav', link.getAttribute('href') === activeId);
+                });
+            }
+
+            function showSection(hash) {
+                const targetHash = hash || '#home';
+                sections.forEach(section => {
+                    section.classList.toggle('active', '#' + section.id === targetHash);
+                });
+                window.scrollTo(0, 0);
+                mobileMenu.classList.add('hidden');
+                updateActiveNav(targetHash);
+            }
+            
+            // --- Modal Handling ---
+            const worksModal = document.getElementById('works-modal');
+            const newsModal = document.getElementById('news-modal');
+            const alertModal = document.getElementById('alert-modal');
+
+            function openModal(modal) { modal.classList.add('visible'); }
+            function closeModal(modal) { modal.classList.remove('visible'); }
+            
+            [worksModal, newsModal, alertModal].forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal || e.target.classList.contains('modal-close')) {
+                        closeModal(modal);
+                    }
+                });
+            });
+
+            // Works Modal Logic
+            workItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    document.getElementById('works-modal-img').src = item.dataset.img;
+                    document.getElementById('works-modal-title').textContent = item.dataset.title;
+                    document.getElementById('works-modal-desc').textContent = item.dataset.desc;
+                    const tagsContainer = document.getElementById('works-modal-tags');
+                    tagsContainer.innerHTML = '';
+                    item.dataset.tags.split(',').forEach(tag => {
+                        const span = document.createElement('span');
+                        span.className = 'bg-gray-700 text-gray-300 text-xs font-semibold mr-2 px-2.5 py-0.5 rounded-full';
+                        span.textContent = tag;
+                        tagsContainer.appendChild(span);
+                    });
+                    openModal(worksModal);
+                });
+            });
+
+            // News Modal Logic
+            newsItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    document.getElementById('news-modal-title').textContent = item.dataset.title;
+                    document.getElementById('news-modal-date').textContent = item.dataset.date;
+                    document.getElementById('news-modal-content').textContent = item.dataset.content;
+                    openModal(newsModal);
+                });
+            });
+
+            // --- Event Listeners ---
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetHash = this.getAttribute('href');
+                    if (document.querySelector(targetHash)?.classList.contains('active')) {
+                        document.querySelector(targetHash).scrollIntoView({ behavior: 'smooth' });
+                    } else {
+                        history.pushState(null, null, targetHash);
+                        showSection(targetHash);
+                    }
+                     mobileMenu.classList.add('hidden');
+                });
+            });
+
+            window.addEventListener('popstate', () => showSection(location.hash));
+            mobileMenuButton.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+
+            // Works Filter with Animation
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => b.classList.replace('bg-blue-500','bg-white/20') || b.classList.replace('text-white','text-gray-200'));
+                    btn.classList.replace('bg-white/20','bg-blue-500');
+                    btn.classList.replace('text-gray-200','text-white');
+
+                    const filter = btn.dataset.filter;
+                    workItems.forEach(item => {
+                        const show = filter === 'all' || item.dataset.category.includes(filter);
+                        if (show) {
+                            item.classList.remove('hidden');
+                            setTimeout(() => item.style.display = 'block', 10); // Ensure display is block before removing hidden
+                        } else {
+                            item.classList.add('hidden');
+                            setTimeout(() => item.style.display = 'none', 300); // Hide after transition
+                        }
+                    });
+                });
+            });
+
+            // Scroll-triggered Animations
+            const scrollObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); } });
+            }, { threshold: 0.1 });
+            scrollRevealElements.forEach(el => scrollObserver.observe(el));
+
+            // Active Nav Link Highlighting
+            const sectionObserver = new IntersectionObserver((entries) => {
+                 entries.forEach(entry => { if (entry.isIntersecting) { updateActiveNav(`#${entry.target.id}`); } });
+            }, { rootMargin: "-50% 0px -50% 0px" });
+            sections.forEach(section => sectionObserver.observe(section));
+
+            // Back to Top Button
+            window.addEventListener('scroll', () => {
+                backToTopButton.classList.toggle('visible', window.scrollY > 300);
+            });
+            backToTopButton.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // Contact Form Submission with Fetch
+            contactForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                let isValid = true;
+                const inputs = contactForm.querySelectorAll('[required]');
+                inputs.forEach(input => {
+                    if (!input.value.trim()) {
+                        isValid = false;
+                        input.classList.add('form-input-error');
+                    } else {
+                        input.classList.remove('form-input-error');
+                    }
+                });
+
+                if (isValid) {
+                    const formData = new FormData(contactForm);
+                    const action = contactForm.getAttribute('action');
+                    const submitButton = contactForm.querySelector('button[type="submit"]');
+                    const originalButtonText = submitButton.textContent;
+                    
+                    submitButton.disabled = true;
+                    submitButton.textContent = '送信中...';
+
+                    fetch(action, {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'Accept': 'application/json'
+                        },
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            document.getElementById('alert-modal-message').textContent = 'お問い合わせありがとうございます。内容を確認の上、返信いたします。';
+                            openModal(alertModal);
+                            contactForm.reset();
+                            inputs.forEach(input => input.classList.remove('form-input-error'));
+                        } else {
+                            response.json().then(data => {
+                                const message = data.error || '送信に失敗しました。時間をおいて再度お試しください。';
+                                document.getElementById('alert-modal-message').textContent = message;
+                                openModal(alertModal);
+                            }).catch(() => {
+                                document.getElementById('alert-modal-message').textContent = '送信に失敗しました。時間をおいて再度お試しください。';
+                                openModal(alertModal);
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        document.getElementById('alert-modal-message').textContent = 'エラーが発生しました。ネットワーク接続を確認してください。';
+                        openModal(alertModal);
+                    })
+                    .finally(() => {
+                        submitButton.disabled = false;
+                        submitButton.textContent = originalButtonText;
+                    });
+
+                } else {
+                    document.getElementById('alert-modal-message').textContent = '未入力の項目があります。ご確認ください。';
+                    openModal(alertModal);
+                }
+            });
+
+            // --- Team Slider Logic (Carousel) ---
+            const sliderContainer = document.getElementById('team-slider-container');
+            if (sliderContainer) {
+                const memberCards = sliderContainer.querySelectorAll('.team-member-card');
+                const slideLeftBtn = document.getElementById('slide-left');
+                const slideRightBtn = document.getElementById('slide-right');
+                let currentIndex = 0;
+
+                function updateSlider() {
+                    memberCards.forEach((card, index) => {
+                        let offset = index - currentIndex;
+                        let zIndex = 10 - Math.abs(offset);
+                        let scale = 1 - Math.abs(offset) * 0.2;
+                        let opacity = 1 - Math.abs(offset) * 0.6;
+                        let translateX = offset * 40; // Adjust this value for spacing
+                        let blur = Math.abs(offset) * 4;
+
+                        if (Math.abs(offset) > 1) {
+                            opacity = 0;
+                        }
+                        
+                        card.style.transform = `translateX(${translateX}%) scale(${scale})`;
+                        card.style.opacity = opacity;
+                        card.style.zIndex = zIndex;
+                        card.style.filter = `blur(${blur}px)`;
+                        card.style.pointerEvents = (offset === 0) ? 'auto' : 'none';
+                    });
+                    
+                    slideLeftBtn.disabled = currentIndex === 0;
+                    slideRightBtn.disabled = currentIndex === memberCards.length - 1;
+                    slideLeftBtn.style.opacity = currentIndex === 0 ? '0.5' : '1';
+                    slideRightBtn.style.opacity = currentIndex === memberCards.length - 1 ? '0.5' : '1';
+                }
+
+                slideLeftBtn.addEventListener('click', () => {
+                    if (currentIndex > 0) {
+                        currentIndex--;
+                        updateSlider();
+                    }
+                });
+
+                slideRightBtn.addEventListener('click', () => {
+                    if (currentIndex < memberCards.length - 1) {
+                        currentIndex++;
+                        updateSlider();
+                    }
+                });
+                
+                updateSlider();
+            }
+            
+            // --- Typing Animation Logic ---
+            const originalText = "創造のボトルネックを、<br>AIで破壊する。";
+            function startTypingAnimation() {
+                if (!heroHeadline) return;
+                let i = 0;
+                heroHeadline.innerHTML = '<span class="typing-cursor"></span>'; // Start with just the cursor
+                const typingInterval = setInterval(() => {
+                    if (i < originalText.length) {
+                        heroHeadline.innerHTML = originalText.substring(0, i + 1) + '<span class="typing-cursor"></span>';
+                        i++;
+                    } else {
+                        // Stop blinking cursor after typing is done
+                        heroHeadline.innerHTML = originalText;
+                    }
+                }, 100); // Typing speed
+            }
+
+            // --- Preloader Logic ---
+            window.onload = function() {
+                const preloader = document.getElementById('preloader');
+                preloader.classList.add('hidden');
+                setTimeout(() => {
+                    preloader.style.display = 'none';
+                    startTypingAnimation(); // Start typing after fade out
+                }, 750); // Match CSS transition duration
+            };
+            
+            // --- Initial Execution ---
+            showSection(location.hash);
+
+
+            // --- Background Animation ---
+            const canvas = document.getElementById('background-canvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+            class Particle { constructor() { this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height; this.vx = (Math.random() - 0.5) * 0.3; this.vy = (Math.random() - 0.5) * 0.3; this.radius = Math.random() * 1.5 + 1; } update() { this.x += this.vx; this.y += this.vy; if (this.x < 0 || this.x > canvas.width) this.vx *= -1; if (this.y < 0 || this.y > canvas.height) this.vy *= -1; } draw() { ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2); ctx.fillStyle = '#0F2D52'; ctx.fill(); } }
+            function createParticles() { particles = []; const particleCount = Math.floor(canvas.width * canvas.height / 20000); for (let i = 0; i < particleCount; i++) { particles.push(new Particle()); } }
+            function connectParticles() { for (let i = 0; i < particles.length; i++) { for (let j = i; j < particles.length; j++) { const dx = particles[i].x - particles[j].x; const dy = particles[i].y - particles[j].y; const distance = Math.sqrt(dx * dx + dy * dy); if (distance < 150) { ctx.beginPath(); ctx.strokeStyle = `rgba(15, 45, 82, ${1 - distance / 150})`; ctx.lineWidth = 0.5; ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke(); } } } }
+            function animate() { ctx.clearRect(0, 0, canvas.width, canvas.height); particles.forEach(p => { p.update(); p.draw(); }); connectParticles(); requestAnimationFrame(animate); }
+            window.addEventListener('resize', () => { resizeCanvas(); createParticles(); });
+            resizeCanvas(); createParticles(); animate();
+        });
+    </script>
+
+</body>
+</html>
